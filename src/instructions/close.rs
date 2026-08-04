@@ -74,6 +74,9 @@ impl<'a> CloseVault<'a> {
         {
             return Err(ProgramError::MissingRequiredSignature);
         }
+        if self.accounts.vault.address().is_on_curve() {
+            return Err(ProgramError::InvalidSeeds);
+        }
         self.accounts.refund.set_lamports(
             self.accounts
                 .refund

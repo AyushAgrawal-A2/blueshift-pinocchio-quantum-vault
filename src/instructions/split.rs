@@ -42,10 +42,10 @@ impl TryFrom<&[u8]> for SplitVaultInstructionData {
             );
         }
         let signature = WinternitzSignature::from(unsafe { signature_array.assume_init() });
-        let amount = data[896..897]
+        let amount = data[896..904]
             .try_into()
             .map_err(|_| ProgramError::InvalidInstructionData)?;
-        let bump = data[897..905]
+        let bump = data[904..905]
             .try_into()
             .map_err(|_| ProgramError::InvalidInstructionData)?;
         Ok(Self {
@@ -92,6 +92,9 @@ impl<'a> SplitVault<'a> {
         .ne(self.accounts.vault.address().as_ref())
         {
             return Err(ProgramError::MissingRequiredSignature);
+        }
+        if self.accounts.vault.address().is_on_curve() {
+            return Err(ProgramError::InvalidSeeds);
         }
         let amount = u64::from_le_bytes(self.instruction_data.amount);
         self.accounts.split.set_lamports(
